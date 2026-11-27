@@ -77,7 +77,7 @@ function getSafeBaseName(fileName: string): string {
   return baseName.replace(/[^a-zA-Z0-9_-]/g, '_');
 }
 
-
+// --- EXPO-IMAGE-MANIPULATOR (Görseller) ---
 async function convertImage(
   file: PickedFile,
   outputFormat: Format,
@@ -116,7 +116,7 @@ async function convertImage(
   };
 }
 
-
+// --- EXPO-AUDIO2MP3 (MP3'e dönüşüm) ---
 async function convertToAudio(
   file: PickedFile,
   outputFormat: Format,
@@ -167,7 +167,7 @@ async function convertToAudio(
   }
 }
 
-
+// --- REACT-NATIVE-TRANSCODER (OGG Vorbis) ---
 async function convertToOggVorbis(
   file: PickedFile,
   cancelledRef: React.MutableRefObject<boolean>,
@@ -236,7 +236,7 @@ async function convertToOggVorbis(
   }
 }
 
-
+// --- MUNIM-FFMPEG (Video, GIF ve diğer ses formatları) ---
 async function convertWithFFmpeg(
   file: PickedFile,
   mediaType: MediaType,
@@ -252,7 +252,7 @@ async function convertWithFFmpeg(
   
   const outputFile = new File(Paths.cache, outputName);
   const inputPath = file.uri.replace('file://', '');
-  const outputPath = outputFile.uri.replace('file:
+  const outputPath = outputFile.uri.replace('file://', ''); // ✅ HATA BURADA DÜZELTİLDİ
 
   let args: string[] = ['-y', '-i', inputPath];
 
@@ -296,14 +296,11 @@ async function convertWithFFmpeg(
     args.push('-frames:v', '1');
   } 
   else if (mediaType === 'video') {
-    
     const isFormatSame = file.name.toLowerCase().endsWith(`.${outputFormat.toLowerCase()}`);
     
     if (mute && isFormatSame) {
-      
       args.push('-c:v', 'copy', '-an');
     } else {
-      
       const encoder = await pickEncoder(['libx264', 'h264_videotoolbox']);
       if (encoder) {
         const quality = encoder === 'libx264' ? ['-preset', 'veryfast', '-crf', '23'] : ['-b:v', '2M'];
